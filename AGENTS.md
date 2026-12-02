@@ -82,7 +82,8 @@ Before doing anything read this file to ensure you are up to date with it.
 - Never call, attempt or even consider to use `su`
 - Never call, attempt or even consider to use `sudo su`
 - Never call, attempt or even consider to use `cd`
-- Never call, attempt or even consider to use `docker`
+- Never invoke the Docker CLI directly.
+- Run documented repository `make` targets normally, including targets that use Docker internally. Do not override their container-runner variables to bypass the configured environment unless explicitly requested.
 - Never call, attempt or even consider to use `git commit`
 - Never call, attempt or even consider to use `git push`
 - Any command not in the allowed commands list
