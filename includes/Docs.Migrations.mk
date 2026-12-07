@@ -66,3 +66,6 @@ migrations-docs-fix-readme-license-line-length-and-casing: #### Fix MIT license 
 
 migrations-docs-add-readme-license-vale-comments: #### Add Vale annotation comments to MIT license block in README.md and etc/README.md.twig ##*I*##
 	($(DOCKER_RUN) php -r 'foreach (["README.md", "etc/README.md.twig"] as $$readmeFile) { if (!file_exists($$readmeFile)) {continue;} $$readmeContents = file_get_contents($$readmeFile); if (!is_string($$readmeContents)) {continue;} $$readmeContents = str_replace(base64_decode("base64(readme-license-baseline)"), base64_decode("base64(readme-license-vale-enhanced)"), $$readmeContents); file_put_contents($$readmeFile, $$readmeContents); }' || true)
+
+migrations-docs-add-readme-license-curly-quotes-vale-comments: #### Add Vale CurlyQuotes annotation comments to MIT license block in README.md and etc/README.md.twig ##*I*##
+	($(DOCKER_RUN) php -r 'foreach (["README.md", "etc/README.md.twig"] as $$readmeFile) { if (!file_exists($$readmeFile)) {continue;} $$readmeContents = file_get_contents($$readmeFile); if (!is_string($$readmeContents) || str_contains($$readmeContents, "proselint.CurlyQuotes")) {continue;} $$readmeContents = str_replace(base64_decode("base64(readme-license-vale-enhanced)"), base64_decode("base64(readme-license-vale-curly-quotes)"), $$readmeContents); file_put_contents($$readmeFile, $$readmeContents); }' || true)

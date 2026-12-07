@@ -30,7 +30,7 @@ use const PHP_INT_MIN;
 
 final class Installer implements PluginInterface, EventSubscriberInterface
 {
-    /** @return array<string, array<string|int>> */
+    /** @return array<string, array{0: string, 1: int}> */
     public static function getSubscribedEvents(): array
     {
         return [ScriptEvents::PRE_AUTOLOAD_DUMP => ['findEventListeners', PHP_INT_MIN]];

@@ -178,11 +178,11 @@ Custom targets in `etc/Makefile` can use the same markers so `make install` rege
 
 ## License
 
-<!-- vale proselint.CurlyQuotes = NO -->
 The MIT License (MIT)
 
 Copyright © 2026 Cees-Jan Kiewiet
 
+<!-- vale proselint.CurlyQuotes = NO -->
 <!-- vale write-good = NO -->
 Permission is hereby granted, free of charge, to any person obtaining a copy
 of this software and associated documentation files (the "Software"), to deal
@@ -202,6 +202,6 @@ AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
 LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
-<!-- vale proselint.CurlyQuotes = yes -->
 <!-- vale neighbor.AllCapsProse = yes -->
 <!-- vale write-good = yes -->
+<!-- vale proselint.CurlyQuotes = yes -->
