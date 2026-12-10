@@ -666,7 +666,7 @@ composer-show: ### Show dependencies ####
 
 IMAGE_MARKDOWNLINT := davidanson/markdownlint-cli2:v0.17.1
 IMAGE_LYCHEE := lycheeverse/lychee:0.24.2-alpine@sha256:2255c0b916cc8fc4193f59a4549358a6bae0f7d4ea16b5e1dd4c3b2733c35504
-IMAGE_CSPELL := ghcr.io/streetsidesoftware/cspell@sha256:d16ebc7f7b81414c500f279b0f96c43a8c1bfa04279b9b8d98d13c300e2b7095
+IMAGE_CSPELL := ghcr.io/streetsidesoftware/cspell@sha256:6996adf1415081bb59f4076a19f2c586ec76106b6d092785d68fc1d9955adc7f
 IMAGE_VALE := jdkato/vale:v3.30.0@sha256:b244c694c7e609acbba61c5b405d67e77aea7895fe58384d89a43919152c5e56
 DOC_MD_FILES := $(shell find . -name "*.md" -not -name "LICENSE" -not -path "./var/*" -not -path "./vendor/*" -not -path "./.*/*" -not -path "./etc/qa/vale/*")
 DOC_SRC_EXTS := php js ts yaml yml json5
