@@ -100,6 +100,19 @@ final class UnitTestingCoverageTest extends TestCase
     }
 
     #[Test]
+    public function infectionRecipesShareOptionsAndTheFilterRecipeForwardsPaths(): void
+    {
+        $phpMk = file_get_contents(dirname(__DIR__, 2) . DIRECTORY_SEPARATOR . 'includes' . DIRECTORY_SEPARATOR . 'PHP.mk');
+
+        self::assertIsString($phpMk);
+        self::assertSame(3, substr_count($phpMk, 'vendor/bin/infection $(INFECTION_OPTIONS)'));
+        self::assertStringContainsString(
+            'vendor/bin/infection $(INFECTION_OPTIONS) $(foreach path,$(wordlist 2,$(words $(MAKECMDGOALS)),$(MAKECMDGOALS)),$(if $(wildcard $(path)),$(abspath $(path)),$(path))),:)',
+            $phpMk,
+        );
+    }
+
+    #[Test]
     public function generatedMakefileContainsTheConditionalCoverageRecipes(): void
     {
         $rootPath = dirname(__DIR__, 2) . DIRECTORY_SEPARATOR;
