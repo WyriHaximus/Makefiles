@@ -7,6 +7,7 @@ namespace WyriHaximus\Tests\Makefiles\Documentation;
 use JsonException;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Test;
+use PHPUnit\Framework\Attributes\WithoutErrorHandler;
 use ReflectionClass;
 use RuntimeException;
 use WyriHaximus\Makefiles\Composer\Installer;
@@ -14,8 +15,12 @@ use WyriHaximus\Makefiles\Documentation\WordlistDocumentationConfigSync;
 use WyriHaximus\Tests\Makefiles\Composer\Installer\TestUtilities\ProjectSandbox;
 use WyriHaximus\Tests\Makefiles\TestCase;
 
+use function array_filter;
+use function array_values;
 use function chmod;
 use function define;
+use function error_clear_last;
+use function error_get_last;
 use function explode;
 use function file_get_contents;
 use function file_put_contents;
@@ -55,7 +60,7 @@ final class WordlistDocumentationConfigSyncTest extends TestCase
     public function syncUpdatesValeVocabAndCspellFromWordlist(): void
     {
         $root = $this->createProjectTree(
-            "alpha\n\nbeta\nalpha\n one\n\none\ntwo \n",
+            "two \nalpha\n\nbeta\nalpha\n one\n\none\n",
             '{"version":"0.2","language":"en","words":["old"]}',
         );
 
@@ -254,6 +259,63 @@ final class WordlistDocumentationConfigSyncTest extends TestCase
         self::assertNotContains('acme-corp', $cspellWords);
     }
 
+    /** @param list<string> $expectedWords */
+    #[Test]
+    #[DataProvider('provideComposerMetadataWithWhitespaceInNames')]
+    public function enrichQaWordlistsWithPhpSymbolsTrimsComposerPackageNames(string $fileName, string $contents, array $expectedWords): void
+    {
+        $root = $this->getTmpDir() . 'enrich-qa-whitespace-composer-names/';
+        mkdir($root . 'etc/qa', 0777, true);
+        file_put_contents($root . 'etc/qa/cspell.json', '{"words":[]}');
+        file_put_contents($root . $fileName, $contents);
+
+        WordlistDocumentationConfigSync::enrichQaWordlistsWithPhpSymbols($root);
+
+        $cspell = json_decode((string) file_get_contents($root . 'etc/qa/cspell.json'), true);
+        self::assertIsArray($cspell);
+        self::assertIsArray($cspell['words']);
+        /** @var list<string> $cspellWords */
+        $cspellWords = $cspell['words'];
+        foreach ($expectedWords as $expectedWord) {
+            self::assertContains($expectedWord, $cspellWords);
+        }
+
+        self::assertSame([], array_values(array_filter($cspellWords, static fn (string $word): bool => trim($word) !== $word || $word === '')));
+    }
+
+    /** @return iterable<string, array{0: string, 1: string, 2: list<string>}> */
+    public static function provideComposerMetadataWithWhitespaceInNames(): iterable
+    {
+        yield 'padded composer.lock name' => ['composer.lock', '{"packages":[{"name":" padded-vendor/padded-package "}]}', ['padded-vendor', 'padded-package']];
+        yield 'whitespace-only composer.lock name' => ['composer.lock', '{"packages":[{"name":"   "}]}', []];
+        yield 'padded composer.json name' => ['composer.json', '{"name":" padded-vendor/padded-package "}', ['padded-vendor', 'padded-package']];
+        yield 'whitespace-only composer.json name' => ['composer.json', '{"name":"   "}', []];
+        yield 'non-string composer.json name' => ['composer.json', '{"name":1}', []];
+    }
+
+    #[Test]
+    #[WithoutErrorHandler]
+    #[DataProvider('provideComposerMetadataFileNames')]
+    public function enrichQaWordlistsWithPhpSymbolsSkipsComposerMetadataPathsThatAreDirectories(string $fileName): void
+    {
+        $root = $this->getTmpDir() . 'enrich-qa-composer-directory/';
+        mkdir($root . 'etc/qa', 0777, true);
+        mkdir($root . $fileName);
+        file_put_contents($root . 'etc/qa/cspell.json', '{"words":[]}');
+
+        error_clear_last();
+        WordlistDocumentationConfigSync::enrichQaWordlistsWithPhpSymbols($root);
+
+        self::assertNull(error_get_last());
+    }
+
+    /** @return iterable<string, array{0: string}> */
+    public static function provideComposerMetadataFileNames(): iterable
+    {
+        yield 'composer.lock' => ['composer.lock'];
+        yield 'composer.json' => ['composer.json'];
+    }
+
     #[Test]
     public function mergeSortedUniqueWordsSortsUnsortedInput(): void
     {
@@ -429,6 +491,47 @@ final class WordlistDocumentationConfigSyncTest extends TestCase
         self::assertSame(['Custom', 'manual'], $cspell['words']);
     }
 
+    /** @param callable(string): void $entryPoint */
+    #[Test]
+    #[DataProvider('provideEntryPoints')]
+    public function entryPointsReportNormalizedPathsWhenRootHasTrailingSeparators(callable $entryPoint): void
+    {
+        $root = $this->getTmpDir() . 'trailing-invalid-cspell/';
+        mkdir($root . 'etc/qa', 0777, true);
+        file_put_contents($root . 'etc/wordlist.txt', "Custom\n");
+        file_put_contents($root . 'etc/qa/cspell.json', '{');
+
+        $this->assertRuntimeExceptionContainsPath(
+            static function () use ($entryPoint, $root): void {
+                $entryPoint($root . '///');
+            },
+            rtrim($root, '/\\') . DIRECTORY_SEPARATOR . 'etc' . DIRECTORY_SEPARATOR . 'qa' . DIRECTORY_SEPARATOR . 'cspell.json',
+            'CSpell config file is not valid JSON',
+        );
+    }
+
+    /** @return iterable<string, array{0: callable(string): void}> */
+    public static function provideEntryPoints(): iterable
+    {
+        yield 'enrichQaWordlistsWithPhpSymbols' => [
+            static function (string $root): void {
+                WordlistDocumentationConfigSync::enrichQaWordlistsWithPhpSymbols($root);
+            },
+        ];
+
+        yield 'syncWordlistToQaWordlists' => [
+            static function (string $root): void {
+                WordlistDocumentationConfigSync::syncWordlistToQaWordlists($root);
+            },
+        ];
+
+        yield 'addWordsToQaWordlists' => [
+            static function (string $root): void {
+                WordlistDocumentationConfigSync::addWordsToQaWordlists($root, 'Custom');
+            },
+        ];
+    }
+
     #[Test]
     public function addWordsToQaWordlistsMergesSortedIntoCspellAndValeVocab(): void
     {
@@ -437,7 +540,7 @@ final class WordlistDocumentationConfigSyncTest extends TestCase
         file_put_contents($root . 'etc/qa/cspell.json', '{"words":["manual"]}');
         file_put_contents($root . 'etc/qa/vale-vocab.txt', "manual\n");
 
-        WordlistDocumentationConfigSync::addWordsToQaWordlists($root, ' zebra', 'Acme', 'Acme', '');
+        WordlistDocumentationConfigSync::addWordsToQaWordlists($root, ' zebra', '', 'Acme', 'Acme');
 
         $cspell = json_decode((string) file_get_contents($root . 'etc/qa/cspell.json'), true);
         self::assertIsArray($cspell);
