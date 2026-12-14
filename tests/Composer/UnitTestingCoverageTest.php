@@ -46,11 +46,11 @@ final class UnitTestingCoverageTest extends TestCase
             $phpMk,
         );
         self::assertStringContainsString(
-            'PHPUNIT_DOCKER_COVERAGE_OPTIONS:=$(if $(filter 1,$(PHPUNIT_DOCKER_COVERAGE_ENABLED)),$(PHPUNIT_COVERAGE_OPTIONS),)',
+            'PHPUNIT_DOCKER_COVERAGE_OPTIONS:=$(if $(filter 1,$(PHPUNIT_DOCKER_COVERAGE_ENABLED)),$(PHPUNIT_COVERAGE_OPTIONS),--no-coverage)',
             $phpMk,
         );
         self::assertStringContainsString(
-            'PHPUNIT_RAW_COVERAGE_OPTIONS:=$(if $(filter 1,$(PHPUNIT_RAW_COVERAGE_ENABLED)),$(PHPUNIT_COVERAGE_OPTIONS),)',
+            'PHPUNIT_RAW_COVERAGE_OPTIONS:=$(if $(filter 1,$(PHPUNIT_RAW_COVERAGE_ENABLED)),$(PHPUNIT_COVERAGE_OPTIONS),--no-coverage)',
             $phpMk,
         );
         self::assertSame(2, substr_count($phpMk, '$(PHPUNIT_DOCKER_COVERAGE_OPTIONS)'));

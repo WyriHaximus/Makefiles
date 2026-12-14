@@ -195,10 +195,7 @@ final class WordlistDocumentationConfigSync
             array_push($words, ...self::symbolNameSegments($class));
         }
 
-        $words = self::withoutExcludedVolatilePhpSymbolWords(array_values(array_unique($words)));
-        sort($words);
-
-        return $words;
+        return self::withoutExcludedVolatilePhpSymbolWords(array_values(array_unique($words)));
     }
 
     /** @return list<string> */
@@ -209,9 +206,6 @@ final class WordlistDocumentationConfigSync
         foreach (self::composerInstalledPackageNames($projectRoot) as $packageName) {
             array_push($words, ...self::composerPackageNameSegments($packageName));
         }
-
-        $words = array_values(array_unique($words));
-        sort($words);
 
         return $words;
     }
@@ -243,11 +237,11 @@ final class WordlistDocumentationConfigSync
                             }
 
                             $name = $package['name'] ?? null;
-                            if (! is_string($name) || trim($name) === '') {
+                            if (! is_string($name)) {
                                 continue;
                             }
 
-                            $names[] = trim($name);
+                            $names[] = $name;
                         }
                     }
                 }
@@ -266,8 +260,8 @@ final class WordlistDocumentationConfigSync
 
                 if (is_array($composerJson)) {
                     $rootName = $composerJson['name'] ?? null;
-                    if (is_string($rootName) && trim($rootName) !== '') {
-                        $names[] = trim($rootName);
+                    if (is_string($rootName)) {
+                        $names[] = $rootName;
                     }
                 }
             }
@@ -349,7 +343,6 @@ final class WordlistDocumentationConfigSync
             $words[] = $word;
         }
 
-        $words = array_unique($words);
         sort($words);
 
         return $words;
