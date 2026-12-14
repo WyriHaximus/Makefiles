@@ -50,13 +50,20 @@ coverage-guard: ## Enforce code coverage rules ####
 coverage-guard-raw: ## Enforce code coverage rules ####
 	@$(if $(filter 1,$(PHPUNIT_RAW_COVERAGE_ENABLED)),php vendor/bin/coverage-guard check ./var/phpunit/coverage/clover.xml --config=./etc/qa/coverage-guard.php,:)
 
+INFECTION_OPTIONS=--ansi --log-verbosity=all --ignore-msi-with-no-mutations --configuration=./etc/qa/infection.json5 --static-analysis-tool=phpstan --static-analysis-tool-options="--memory-limit=-1" $(INFECTION_THREADS_CLI)
+
 mutation-testing: ## Run mutation testing ##*LCH*##^static-analysis|unit-tests^##
 	service_start(before-unit-tests-service)
-	$(if $(filter 1,$(PHPUNIT_DOCKER_COVERAGE_ENABLED)),$(DOCKER_RUN_WITH_SOCKET) vendor/bin/infection --ansi --log-verbosity=all --ignore-msi-with-no-mutations --configuration=./etc/qa/infection.json5 --static-analysis-tool=phpstan --static-analysis-tool-options="--memory-limit=-1" $(INFECTION_THREADS_CLI),:)
+	$(if $(filter 1,$(PHPUNIT_DOCKER_COVERAGE_ENABLED)),$(DOCKER_RUN_WITH_SOCKET) vendor/bin/infection $(INFECTION_OPTIONS),:)
+	service_cleanup(after-unit-tests-service)
+
+mutation-testing-filter: ## Run mutation testing on the specified source and/or test paths ####^static-analysis|unit-tests^##
+	service_start(before-unit-tests-service)
+	$(if $(filter 1,$(PHPUNIT_DOCKER_COVERAGE_ENABLED)),$(DOCKER_RUN_WITH_SOCKET) vendor/bin/infection $(INFECTION_OPTIONS) $(foreach path,$(wordlist 2,$(words $(MAKECMDGOALS)),$(MAKECMDGOALS)),$(if $(wildcard $(path)),$(abspath $(path)),$(path))),:)
 	service_cleanup(after-unit-tests-service)
 
 mutation-testing-raw: ## Run mutation testing ####^static-analysis|unit-tests^##
-	$(if $(filter 1,$(PHPUNIT_RAW_COVERAGE_ENABLED)),vendor/bin/infection --ansi --log-verbosity=all --ignore-msi-with-no-mutations --configuration=./etc/qa/infection.json5 --static-analysis-tool=phpstan --static-analysis-tool-options="--memory-limit=-1" $(INFECTION_THREADS_CLI),:)
+	$(if $(filter 1,$(PHPUNIT_RAW_COVERAGE_ENABLED)),vendor/bin/infection $(INFECTION_OPTIONS),:)
 
 composer-require-checker: ## Ensure we require every package used in this package directly ##*EC*##^composer-dependency-checkers^##
 	$(DOCKER_SHELL) vendor/bin/composer-require-checker --ignore-parse-errors --ansi -vvv --config-file=./etc/qa/composer-require-checker.json

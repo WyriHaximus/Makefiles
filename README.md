@@ -52,6 +52,7 @@ Then run `composer update` (or `make install` once a `Makefile` exists) to gener
 | `make run …` | Run an arbitrary command inside the PHP container (or locally when Docker is absent) |
 | `make shell` | Interactive shell in the PHP environment |
 | `make unit-testing-filter …` | Run PHPUnit with a class or method filter |
+| `make mutation-testing-filter …` | Run Infection on the given source and/or test paths |
 
 See [CONTRIBUTING.md](CONTRIBUTING.md) for the contribution workflow used across WyriHaximus PHP repositories.
 
