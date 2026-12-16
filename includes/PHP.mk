@@ -50,7 +50,7 @@ coverage-guard: ## Enforce code coverage rules ####
 coverage-guard-raw: ## Enforce code coverage rules ####
 	@$(if $(filter 1,$(PHPUNIT_RAW_COVERAGE_ENABLED)),php vendor/bin/coverage-guard check ./var/phpunit/coverage/clover.xml --config=./etc/qa/coverage-guard.php,:)
 
-INFECTION_OPTIONS=--ansi --log-verbosity=all --ignore-msi-with-no-mutations --configuration=./etc/qa/infection.json5 --static-analysis-tool=phpstan --static-analysis-tool-options="--memory-limit=-1" $(INFECTION_THREADS_CLI)
+INFECTION_OPTIONS=--ansi --log-verbosity=all --ignore-msi-with-no-mutations --configuration=./etc/qa/infection.json5 --static-analysis-tool=phpstan --static-analysis-tool-options="--memory-limit=-1" --test-framework-options="--cache-directory=var/phpunit/cache" $(INFECTION_THREADS_CLI)
 
 mutation-testing: ## Run mutation testing ##*LCH*##^static-analysis|unit-tests^##
 	service_start(before-unit-tests-service)
