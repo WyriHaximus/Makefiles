@@ -112,6 +112,19 @@ final class UnitTestingCoverageTest extends TestCase
         );
     }
 
+    /**
+     * Infection copies `etc/qa/phpunit.xml` into a temporary directory, so its relative `cacheDirectory`
+     * no longer resolves. PHPUnit 13 treats a cache directory it cannot create as fatal, which fails Infection's initial run.
+     */
+    #[Test]
+    public function infectionPointsPhpUnitAtTheProjectCacheDirectory(): void
+    {
+        $phpMk = file_get_contents(dirname(__DIR__, 2) . DIRECTORY_SEPARATOR . 'includes' . DIRECTORY_SEPARATOR . 'PHP.mk');
+
+        self::assertIsString($phpMk);
+        self::assertStringContainsString('--test-framework-options="--cache-directory=var/phpunit/cache"', $phpMk);
+    }
+
     #[Test]
     public function generatedMakefileContainsTheConditionalCoverageRecipes(): void
     {
