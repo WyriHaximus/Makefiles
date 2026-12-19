@@ -675,6 +675,7 @@ IMAGE_CSPELL := ghcr.io/streetsidesoftware/cspell@sha256:59721fd9ce449a8f4cd176f
 IMAGE_VALE := jdkato/vale:v3.32.0@sha256:2a88cb876a0713fbf4be3973285ef213360dbc8d8605414a8c83f06b6ce01d1b
 DOC_MD_FILES := $(shell find . -name "*.md" -not -name "LICENSE" -not -path "./var/*" -not -path "./vendor/*" -not -path "./.*/*" -not -path "./etc/qa/vale/*")
 DOC_SRC_EXTS := php js ts yaml yml json5
+DOC_SRC_EXCLUDE_PATTERNS ?=
 DOC_SRC_FIND_NAMES := -name "*.$(firstword $(DOC_SRC_EXTS))" $(foreach ext,$(wordlist 2,$(words $(DOC_SRC_EXTS)),$(DOC_SRC_EXTS)),-o -name "*.$(ext)")
 DOC_SRC_FILES := $(shell find src tests -type f \( $(DOC_SRC_FIND_NAMES) \) 2>/dev/null -not -path "*/TestUtilities/*")
 
@@ -692,7 +693,7 @@ documentation-vale-sync: #### Sync Vale style packages ##*I*##
 
 documentation-vale: ## Lint documentation prose (Vale) ##*K*##
 	$(DOCKER_RUN_DOCUMENTATION) --entrypoint /bin/sh $(IMAGE_VALE) -c \
-	'OUTPUT=$$`vale --config etc/qa/vale.ini --no-global $(DOC_MD_FILES) $(DOC_SRC_FILES) 2>&1`; \
+	'OUTPUT=$$`vale --config etc/qa/vale.ini --no-global $(DOC_MD_FILES) $(filter-out $(DOC_SRC_EXCLUDE_PATTERNS),$(DOC_SRC_FILES)) 2>&1`; \
 	EXIT_CODE=$$?; \
 	echo "$$OUTPUT"; \
 	if [ $$EXIT_CODE -ne 0 ]; then exit $$EXIT_CODE; fi; \
