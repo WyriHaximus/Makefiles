@@ -90,6 +90,12 @@ migrations-docs-add-my-package-wordlist: #### Register package-specific document
 
 In your real `etc/Makefile`, indent the recipe with a tab; the spaces above preserve Markdown formatting. Tag the target with `##*I*##` so it runs with other install migrations, then run `make install` in the consuming repository to regenerate the root `Makefile`.
 
+`documentation-vale` also lints `src/` and `tests/` files whose extension appears in `DOC_SRC_EXTS`. Vale checks the comments in code files but reads `*.yaml`, `*.yml`, and `*.json5` files as whole Markdown documents, so data fixtures trip prose rules. To keep such files out of the Vale run, set `DOC_SRC_EXCLUDE_PATTERNS` in `etc/Makefile` to space-separated [`filter-out`](https://www.gnu.org/software/make/manual/html_node/Text-Functions.html) patterns, and run `make install`. Each pattern must match the whole path as `find src tests` prints it, without a leading `./`; a single `%` matches any characters, including `/`:
+
+```makefile
+DOC_SRC_EXCLUDE_PATTERNS := src/DataSets/% %.json5
+```
+
 ### Container access ([`includes/ContainerAccess.mk`](includes/ContainerAccess.mk))
 
 `run` and `shell` targets run commands in the selected PHP image, with volume mounts for the workspace, Composer cache, optional Docker socket access for [Testcontainers](https://testcontainers.com/) when required, and sensible defaults for CI versus interactive TTY use.
