@@ -672,7 +672,7 @@ composer-show: ### Show dependencies ####
 IMAGE_MARKDOWNLINT := davidanson/markdownlint-cli2:v0.17.1
 IMAGE_LYCHEE := lycheeverse/lychee:0.24.2-alpine@sha256:2255c0b916cc8fc4193f59a4549358a6bae0f7d4ea16b5e1dd4c3b2733c35504
 IMAGE_CSPELL := ghcr.io/streetsidesoftware/cspell@sha256:59721fd9ce449a8f4cd176f9f14751c99fd474d70af187c97c39216cc81068d5
-IMAGE_VALE := jdkato/vale:v3.32.0@sha256:2a88cb876a0713fbf4be3973285ef213360dbc8d8605414a8c83f06b6ce01d1b
+IMAGE_VALE := jdkato/vale:v3.33.2@sha256:44df32de81a633335c5c4c3c3431afee884ed6495e66b23367b84b035990d127
 DOC_MD_FILES := $(shell find . -name "*.md" -not -name "LICENSE" -not -path "./var/*" -not -path "./vendor/*" -not -path "./.*/*" -not -path "./etc/qa/vale/*")
 DOC_SRC_EXTS := php js ts yaml yml json5
 DOC_SRC_FIND_NAMES := -name "*.$(firstword $(DOC_SRC_EXTS))" $(foreach ext,$(wordlist 2,$(words $(DOC_SRC_EXTS)),$(DOC_SRC_EXTS)),-o -name "*.$(ext)")
