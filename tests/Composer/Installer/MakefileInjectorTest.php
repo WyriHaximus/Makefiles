@@ -317,6 +317,19 @@ MAKEFILE,
             ]),
         ];
 
+        yield 'macOS on request' => [
+            [
+                'extra' => [
+                    'wyrihaximus' => [
+                        'supported-features' => [SupportedFeatures::FEATURE_MACOS => true],
+                    ],
+                ],
+            ],
+            new Requirements([], []),
+            '.',
+            array_merge(SupportedFeatures::DEFAULTS, [SupportedFeatures::FEATURE_MACOS => true]),
+        ];
+
         yield 'unknown feature before valid override' => [
             [
                 'extra' => [
@@ -761,8 +774,8 @@ MAKEFILE,
         $features = SupportedFeatures::DEFAULTS;
 
         self::assertSame(
-            '@echo "[\"code-style\",\"composer-dependency-checkers\",\"linux\",\"macos\",\"package\",\"static-analysis\",\"unit-tests\",\"windows\"]" ## Count: 8' . "\n"
-            . '["code-style","composer-dependency-checkers","linux","macos","package","static-analysis","unit-tests","windows"]',
+            '@echo "[\"code-style\",\"composer-dependency-checkers\",\"linux\",\"package\",\"static-analysis\",\"unit-tests\",\"windows\"]" ## Count: 7' . "\n"
+            . '["code-style","composer-dependency-checkers","linux","package","static-analysis","unit-tests","windows"]',
             SupportedFeaturesInjector::inject(
                 "supported-features(list)\nsupported-features(raw)",
                 $features,
