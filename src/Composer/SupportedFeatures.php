@@ -23,7 +23,7 @@ final class SupportedFeatures
         self::FEATURE_COMPOSER_PLUGIN => false,
         self::FEATURE_COMPOSER_DEPENDENCY_CHECKERS => true,
         self::FEATURE_LINUX => true,
-        self::FEATURE_MACOS => true,
+        self::FEATURE_MACOS => false,
         self::FEATURE_PACKAGE => true,
         self::FEATURE_PROJECT => false,
         self::FEATURE_STATIC_ANALYSIS => true,

@@ -37,7 +37,6 @@ final class SupportedFeaturesResolver
 
         foreach ($requirements->withoutDev as $packageOrExtension) {
             if ($packageOrExtension === 'ext-parallel') {
-                $supportedFeatures[SupportedFeatures::FEATURE_MACOS]   = false;
                 $supportedFeatures[SupportedFeatures::FEATURE_WINDOWS] = false;
                 $supportedFeatures[SupportedFeatures::FEATURE_ZTS]     = true;
             }
@@ -46,7 +45,6 @@ final class SupportedFeaturesResolver
                 continue;
             }
 
-            $supportedFeatures[SupportedFeatures::FEATURE_MACOS]   = false;
             $supportedFeatures[SupportedFeatures::FEATURE_WINDOWS] = false;
         }
 

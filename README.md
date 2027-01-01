@@ -118,7 +118,7 @@ The template includes `includes/EXTRA.mk`, which reads from your repository's **
 
 ### Supported features matrix
 
-Declare which capabilities apply to your package under `extra.wyrihaximus.supported-features` in `composer.json`. The plugin resolves defaults from your requirements (for example `ext-parallel` excludes macOS and Windows CI variants and enables ZTS) and prints the matrix during generation.
+Declare which capabilities apply to your package under `extra.wyrihaximus.supported-features` in `composer.json`. The plugin resolves defaults from your requirements (for example `ext-parallel` excludes Windows CI variants and enables ZTS) and prints the matrix during generation.
 
 Available feature keys (see [`SupportedFeatures`](src/Composer/SupportedFeatures.php)):
 
@@ -130,7 +130,8 @@ Available feature keys (see [`SupportedFeatures`](src/Composer/SupportedFeatures
 | `composer-dependency-checkers` | enabled | `composer-require-checker` / `composer-unused` |
 | `composer-plugin` | off | Set `true` for Composer plugins that need plugin-specific CI |
 | `package` / `project` | `project` with `"type": "project"` in `composer.json` or `project.yaml` in the CI workflow, otherwise `package` | Backward compatibility check for packages, and which entry point a new `etc/qa/structarmed.php` uses |
-| `linux` / `macos` / `windows` | enabled | OS dimensions in CI task lists |
+| `linux` / `windows` | enabled | OS dimensions in CI task lists |
+| `macos` | off | Set `true` to run CI on macOS as well |
 | `zts` | auto from `ext-parallel` | ZTS PHP Docker image selection |
 | `opentelemetry-instrumentation` | auto from OTel setup | Docker OpenTelemetry env tuning |
 
