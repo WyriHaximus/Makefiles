@@ -213,61 +213,35 @@ final class WordlistDocumentationConfigSync
     /** @return list<string> */
     private static function composerInstalledPackageNames(string $projectRoot): array
     {
+        $lock  = self::readComposerMetadata($projectRoot . DIRECTORY_SEPARATOR . 'composer.lock');
         $names = [];
 
-        $lockPath = $projectRoot . DIRECTORY_SEPARATOR . 'composer.lock';
-        if (is_file($lockPath) && is_readable($lockPath)) {
-            $content = file_get_contents($lockPath);
-            if (is_string($content)) {
-                try {
-                    $lock = json_decode($content, true, self::CSPELL_JSON_DECODE_DEPTH, JSON_THROW_ON_ERROR);
-                } catch (JsonException) {
-                    $lock = null;
-                }
+        foreach (['packages', 'packages-dev'] as $packagesKey) {
+            if (! is_array($lock[$packagesKey] ?? null)) {
+                continue;
+            }
 
-                if (is_array($lock)) {
-                    foreach (['packages', 'packages-dev'] as $packagesKey) {
-                        if (! is_array($lock[$packagesKey] ?? null)) {
-                            continue;
-                        }
-
-                        foreach ($lock[$packagesKey] as $package) {
-                            if (! is_array($package)) {
-                                continue;
-                            }
-
-                            $name = $package['name'] ?? null;
-                            if (! is_string($name)) {
-                                continue;
-                            }
-
-                            $names[] = $name;
-                        }
-                    }
-                }
+            foreach ($lock[$packagesKey] as $package) {
+                $names[] = is_array($package) ? $package['name'] ?? null : null;
             }
         }
 
-        $composerJsonPath = $projectRoot . DIRECTORY_SEPARATOR . 'composer.json';
-        if (is_file($composerJsonPath) && is_readable($composerJsonPath)) {
-            $content = file_get_contents($composerJsonPath);
-            if (is_string($content)) {
-                try {
-                    $composerJson = json_decode($content, true, self::CSPELL_JSON_DECODE_DEPTH, JSON_THROW_ON_ERROR);
-                } catch (JsonException) {
-                    $composerJson = null;
-                }
+        $names[] = self::readComposerMetadata($projectRoot . DIRECTORY_SEPARATOR . 'composer.json')['name'] ?? null;
 
-                if (is_array($composerJson)) {
-                    $rootName = $composerJson['name'] ?? null;
-                    if (is_string($rootName)) {
-                        $names[] = $rootName;
-                    }
-                }
-            }
+        return array_values(array_unique(self::stringListFromMixedList($names)));
+    }
+
+    /** @return array<mixed> Empty when the file is missing, unreadable, or malformed */
+    private static function readComposerMetadata(string $path): array
+    {
+        if (! is_file($path) || ! is_readable($path)) {
+            return [];
         }
 
-        return array_values(array_unique($names));
+        $content  = file_get_contents($path);
+        $metadata = is_string($content) ? json_decode($content, true, self::CSPELL_JSON_DECODE_DEPTH) : null;
+
+        return is_array($metadata) ? $metadata : [];
     }
 
     /** @return list<string> */

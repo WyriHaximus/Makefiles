@@ -25,6 +25,9 @@ cs: ## Check the code for code style issues ##*ELCH*##^code-style^##
 stan: ## Run static analysis (PHPStan) ##*LCH*##^static-analysis^##
 	$(DOCKER_SHELL) vendor/bin/phpstan analyse --ansi --configuration=./etc/qa/phpstan.neon
 
+structarmed: ## Check the architecture (StructArmed) ##*ELCH*##^static-analysis^##
+	$(DOCKER_SHELL) vendor/bin/structarmed analyse --config=./etc/qa/structarmed.php --no-progress --no-cache
+
 PHPUNIT_COVERAGE_OPTIONS:=--coverage-text --coverage-html ./var/phpunit/coverage --coverage-clover ./var/phpunit/coverage/clover.xml
 PHPUNIT_DOCKER_COVERAGE_OPTIONS:=$(if $(filter 1,$(PHPUNIT_DOCKER_COVERAGE_ENABLED)),$(PHPUNIT_COVERAGE_OPTIONS),--no-coverage)
 PHPUNIT_RAW_COVERAGE_OPTIONS:=$(if $(filter 1,$(PHPUNIT_RAW_COVERAGE_ENABLED)),$(PHPUNIT_COVERAGE_OPTIONS),--no-coverage)

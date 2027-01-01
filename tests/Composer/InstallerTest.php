@@ -162,11 +162,11 @@ final class InstallerTest extends TestCase
         self::assertStringContainsString('DOCKER_RUN_DOCUMENTATION=docker run', $makefile);
         self::assertStringContainsString('@echo "[\"unit-testing-raw\"]" ## Count: 1', $makefile);
         self::assertStringContainsString(
-            '@echo "[\"composer-validate\",\"cs\",\"stan\",\"mutation-testing\",\"composer-require-checker\",\"composer-unused\",\"backward-compatibility-check\",\"documentation-markdownlint\",\"documentation-links\",\"documentation-typos\",\"documentation-vale\"]" ## Count: 11',
+            '@echo "[\"composer-validate\",\"cs\",\"stan\",\"structarmed\",\"mutation-testing\",\"composer-require-checker\",\"composer-unused\",\"backward-compatibility-check\",\"documentation-markdownlint\",\"documentation-links\",\"documentation-typos\",\"documentation-vale\"]" ## Count: 12',
             $makefile,
         );
         self::assertStringContainsString(
-            '$(MAKE) cs-fix cs unit-testing composer-require-checker composer-unused documentation-qa ## Count: 6',
+            '$(MAKE) cs-fix cs structarmed unit-testing composer-require-checker composer-unused documentation-qa ## Count: 7',
             $makefile,
         );
     }
