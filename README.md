@@ -187,7 +187,7 @@ Custom targets in `etc/Makefile` can use the same markers so `make install` rege
 
 The MIT License (MIT)
 
-Copyright © 2026 Cees-Jan Kiewiet
+Copyright © 2027 Cees-Jan Kiewiet
 
 <!-- vale proselint.CurlyQuotes = NO -->
 <!-- vale write-good = NO -->
