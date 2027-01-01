@@ -27,6 +27,7 @@ Retriable
 Roave
 RxPHP
 SHAs
+StructArmed
 Testcontainers
 Vale
 WSL
@@ -56,6 +57,7 @@ phpunit
 prepends
 repo
 repos
+structarmed
 subagent
 subagents
 sublicense

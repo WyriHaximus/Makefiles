@@ -130,6 +130,9 @@ migrations-php-set-rector-create-config-if-not-exists: #### Create Rector config
 migrations-php-update-rector-from-testutilities-to-rectorphp-namespace-for-rector-config: #### Update RectorPHP config file `etc/qa/rector.php` from `TestUtilities` to `RectorPHP` namespace ##*I*##
 	($(DOCKER_RUN) php -r '$$rectorConfigFile = "etc/qa/rector.php"; if (!file_exists($$rectorConfigFile)) {exit;} file_put_contents($$rectorConfigFile, str_replace("use WyriHaximus\\TestUtilities\\RectorConfig;", "use WyriHaximus\\RectorPHP\\RectorConfig;", file_get_contents($$rectorConfigFile)));' || true)
 
+migrations-php-set-structarmed-create-config-if-not-exists: #### Create StructArmed config file if it doesn't exists at `etc/qa/structarmed.php` ##*I*##
+	($(DOCKER_RUN) php -r '$$structArmedConfigFile = "etc/qa/structarmed.php"; if (file_exists($$structArmedConfigFile) || !in_array("static-analysis", supported-features(raw))) {exit;} file_put_contents($$structArmedConfigFile, base64_decode(in_array("project", supported-features(raw)) ? "base64(structarmed-project.php)" : "base64(structarmed-package.php)"));' || true)
+
 migrations-php-composer-unused-create-config-if-not-exists: #### Create Composer Unused config file if it doesn't exists at `etc/qa/composer-unused.php` ##*I*##
 	($(DOCKER_RUN) php -r '$$composerUnusedConfigFile = "etc/qa/composer-unused.php"; $$composerUnusedConfig = "<?php declare(strict_types=1); use ComposerUnused\ComposerUnused\Configuration\Configuration; return static function (Configuration \$$config): Configuration {return \$$config;};"; if (file_exists($$composerUnusedConfigFile)) {exit;} file_put_contents($$composerUnusedConfigFile, $$composerUnusedConfig);' || true)
 

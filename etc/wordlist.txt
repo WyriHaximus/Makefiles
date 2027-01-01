@@ -51,6 +51,8 @@ Retriable
 Roave
 RxPHP
 SHAs
+structarmed
+StructArmed
 subagent
 subagents
 subtargets

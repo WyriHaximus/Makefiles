@@ -67,6 +67,7 @@ Targets for tooling typically configured under `etc/qa/`, including:
 - Syntax lint ([`parallel-lint`](https://github.com/php-parallel-lint/PHP-Parallel-Lint))
 - Code style ([PHP_CodeSniffer](https://github.com/PHPCSStandards/PHP_CodeSniffer)) via `cs` / `cs-fix`
 - Static analysis ([PHPStan](https://phpstan.org/)) via `stan`
+- Architecture, method size, and complexity limits ([StructArmed](https://github.com/boundwize/structarmed)) via `structarmed`
 - Unit tests and coverage enforcement ([PHPUnit](https://phpunit.de/), [coverage-guard](https://github.com/shipmonk-rnd/coverage-guard)) via `unit-testing`, `coverage-guard`
 - Mutation testing ([Infection](https://infection.github.io/)) via `mutation-testing`
 - Composer hygiene: `composer-validate`, `composer-normalize`, `composer-require-checker`, `composer-unused`, dependency helpers
@@ -128,6 +129,7 @@ Available feature keys (see [`SupportedFeatures`](src/Composer/SupportedFeatures
 | `unit-tests` | enabled | PHPUnit and coverage jobs |
 | `composer-dependency-checkers` | enabled | `composer-require-checker` / `composer-unused` |
 | `composer-plugin` | off | Set `true` for Composer plugins that need plugin-specific CI |
+| `package` / `project` | `project` with `"type": "project"` in `composer.json` or `project.yaml` in the CI workflow, otherwise `package` | Backward compatibility check for packages, and which entry point a new `etc/qa/structarmed.php` uses |
 | `linux` / `macos` / `windows` | enabled | OS dimensions in CI task lists |
 | `zts` | auto from `ext-parallel` | ZTS PHP Docker image selection |
 | `opentelemetry-instrumentation` | auto from OTel setup | Docker OpenTelemetry env tuning |
